@@ -1,11 +1,14 @@
 <?php
 
+
 require __DIR__ . '/vendor/autoload.php'; 
-require_once 'classes.php';               
+require_once 'classes.php';           
+
 
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
 use Carbon\Carbon;
+use App\Controllers\AboutMeController; 
 
 
 $log = new Logger('router_log');
@@ -16,9 +19,16 @@ $path = parse_url($request, PHP_URL_PATH);
 
 $log->info("Користувач зайшов на сторінку: " . $path);
 
+if ($path === '/aboutme') {
+    $controller = new AboutMeController();
+    $controller->index();
+    exit(); 
+}
+
 $routes = [
     '/'      => 'pages/home.php',
-    '/login' => 'pages/login.php'
+    '/login' => 'pages/login.php',       // <--- Додали кому
+    '/aboutme' => 'views/aboutme.php'    // <--- Додали 3-й пункт
 ];
 
 if (array_key_exists($path, $routes)) {
@@ -28,6 +38,7 @@ if (array_key_exists($path, $routes)) {
     $log->warning("Користувач спробував відкрити неіснуючу сторінку: " . $path);
     http_response_code(404); 
 }
+
 
 switch ($path) {
     case '/':
@@ -43,12 +54,12 @@ switch ($path) {
 
 $menuItems = [
     '/' => 'Головна',
-    '/login' => 'Логін'
+    '/login' => 'Логін',
+    '/aboutme' => 'Про мене' 
 ];
 
-
 Carbon::setLocale('uk');
-$dateDisplay = Carbon::now()->translatedFormat('l, d F Y'); // напр. Середа, 17 грудня 2025
+$dateDisplay = Carbon::now()->translatedFormat('l, d F Y'); 
 
 ?>
 <!DOCTYPE html>
@@ -82,8 +93,7 @@ $dateDisplay = Carbon::now()->translatedFormat('l, d F Y'); // напр. Сер�
 
     <main>
         <?php
-       
-        if (file_exists($currentFile)) {
+         if (file_exists($currentFile)) {
             require_once $currentFile;
         } else {
             echo "<h1>Помилка: файл сторінки не знайдено!</h1>";
