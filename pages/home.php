@@ -25,3 +25,15 @@ $teacher = new Teacher("Марія Василівна", "maria@teacher.com", "П
     <p><strong>Роль:</strong> <?php echo $teacher->getRole(); ?></p>
     <p><strong>Предмет:</strong> <?php echo $teacher->getSubject(); ?></p>
 </div>
+
+<?php if (empty($allPosts)): ?>
+    <p>Новин поки немає.</p>
+<?php else: ?>
+    <?php foreach ($allPosts as $post): ?>
+        <div class="post" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+            <h3><?php echo \App\Classes\Security::escape($post['title']); ?></h3>
+            <p><?php echo \App\Classes\Security::escape($post['content']); ?></p>
+            <small style="color: grey;"><?php echo $post['created_at']; ?></small>
+        </div>
+    <?php endforeach; ?>
+<?php endif; ?>
